@@ -45,9 +45,10 @@
       padding: 28px 24px 22px;
       text-align: center;
     }
-    .logo-3m   { font-size: 54px; font-weight: 900; color: #fff; letter-spacing: -3px; line-height: 1; }
-    .logo-tag  { background: var(--verde-medio); color: #fff; font-size: 11px; font-weight: 700;
-                 letter-spacing: 3px; padding: 4px 18px; display: inline-block; margin-top: 6px; border-radius: 2px; }
+    /* Logo: cartão branco para as letras azuis aparecerem no fundo escuro */
+    .logo-card { display: inline-block; background: #fff; border-radius: 14px;
+                 padding: 12px 22px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+    .logo-img  { display: block; height: 64px; width: auto; }
     .topo-desc { color: rgba(255,255,255,0.72); font-size: 13px; margin-top: 14px; line-height: 1.55; }
 
     .progress-wrap { background: rgba(255,255,255,0.18); height: 4px; margin-top: 18px; border-radius: 2px; overflow: hidden; }
@@ -61,6 +62,27 @@
 
     .sec-titulo { font-size: 18px; font-weight: 700; color: var(--azul-escuro); margin-bottom: 4px; }
     .sec-sub    { font-size: 13px; color: var(--verde-medio); font-weight: 600; margin-bottom: 20px; }
+
+    /* ── TELA INICIAL (Vagas x Estágio) ── */
+    .inicio-lista { display: flex; flex-direction: column; gap: 12px; }
+    .inicio-card {
+      background: #fff; border: 2px solid var(--cinza-borda);
+      border-radius: 16px; padding: 20px 18px;
+      cursor: pointer; user-select: none;
+      display: flex; align-items: center; gap: 16px;
+      transition: border-color .2s, background .2s, transform .1s;
+    }
+    .inicio-card:active { transform: scale(.98); border-color: var(--verde-medio); background: var(--verde-claro); }
+    .inicio-emoji { font-size: 34px; min-width: 44px; text-align: center; }
+    .inicio-info  { flex: 1; }
+    .inicio-nome  { font-size: 16px; font-weight: 800; color: var(--azul-escuro); }
+    .inicio-desc  { font-size: 12px; color: var(--texto-sec); margin-top: 3px; line-height: 1.4; }
+    .inicio-seta  { font-size: 22px; color: var(--verde-medio); font-weight: 800; }
+    .selo-novo {
+      display: inline-block; background: var(--verde-medio); color: #fff;
+      font-size: 10px; font-weight: 800; letter-spacing: .5px;
+      padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle;
+    }
 
     /* ── CARDS DE CIDADE ── */
     .cidades-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
@@ -88,7 +110,7 @@
       background: var(--verde-medio); border-color: var(--verde-medio); color: #fff;
     }
 
-    /* ── CARDS DE VAGA ── */
+    /* ── CARDS DE VAGA / CURSO ── */
     .vagas-lista { display: flex; flex-direction: column; gap: 10px; }
     .vaga-card {
       background: #fff; border: 2px solid var(--cinza-borda);
@@ -122,17 +144,39 @@
       letter-spacing: .6px; margin-bottom: 6px;
     }
     .campo label span { color: #c0392b; }
-    .campo input {
+    .campo input, .campo select {
       width: 100%; padding: 13px 14px;
       border: 1.5px solid var(--cinza-borda); border-radius: 10px;
       font-size: 15px; background: #fff; color: var(--texto);
-      font-family: inherit; appearance: none;
+      font-family: inherit; appearance: none; -webkit-appearance: none;
       transition: border-color .2s, box-shadow .2s;
     }
-    .campo input:focus {
+    .campo select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23555' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center;
+      padding-right: 34px;
+    }
+    .campo input:focus, .campo select:focus {
       outline: none; border-color: var(--verde-medio);
       box-shadow: 0 0 0 3px rgba(45,138,85,.12);
     }
+    .campo-dica { font-size: 12px; color: var(--texto-sec); margin: -2px 0 8px; }
+
+    /* Cidade + UF lado a lado */
+    .linha-dupla { display: flex; gap: 10px; }
+    .linha-dupla .campo:first-child { flex: 1; }
+    .linha-dupla .campo:last-child  { flex: 0 0 92px; }
+
+    /* Botões Sim / Não */
+    .sn-grupo { display: flex; gap: 10px; }
+    .sn-opcao {
+      flex: 1; padding: 13px; background: #fff;
+      border: 2px solid var(--cinza-borda); border-radius: 10px;
+      text-align: center; font-size: 15px; font-weight: 700; color: var(--texto);
+      cursor: pointer; user-select: none; transition: all .2s;
+    }
+    .sn-opcao:active { transform: scale(.97); }
+    .sn-opcao.ok { border-color: var(--verde-medio); background: var(--verde-claro); color: var(--verde); }
 
     /* ── UPLOAD ── */
     .upload-box {
@@ -223,15 +267,41 @@
 
   <!-- TOPO -->
   <div class="topo">
-    <div class="logo-3m">3M</div>
-    <div class="logo-tag">AGROPECUÁRIA</div>
-    <p class="topo-desc">Ficamos felizes com seu interesse!<br>Preencha com atenção para concorrer à vaga.</p>
-    <div class="progress-wrap"><div class="progress-fill" id="barra-prog" style="width:25%"></div></div>
-    <p class="passo-txt" id="passo-txt">Passo 1 de 4</p>
+    <!-- LOGO (a imagem está gravada dentro do código, em formato base64) -->
+    <div class="logo-card"><img class="logo-img" alt="3M Agropecuária" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAL4AAABNCAYAAAAYct4qAAAWxklEQVR42u2dd3hUVfrHP+feyaRMSCFACChFkA6KNCGAgiBYsMFiQUBhsay7oK67P93VtWDZdbFTRBcLRbALLGIDVJYWUBAEBEFACAQSEsKkTDIz9/7+OCfjJGRmQsiElPt9nvvMk9x6zv2e97ztvBcsWKiHEFYXVA/0ng+c9jneTdOs5w0TbPWdXHXpZdbkfrSIXz0vSQMaAIlAQyBB/e0A7IAOGIAbKALygGzguPo9CXjKu/4ZDoR+wCjADDIDZwGzgBy95wNne+C1AyaoPjMDPK8LmA0csIh/dgifAHQFLga6A22ApkAcEKXaqpdR70y1edQLdAKZwD7gByAN2AxklL1vJQnZHbgvxDGmut8bZ7lfNWAK8IcQpxQC/7WIX/2EbwX8DrheET/2NG0coSSaXQ2S5sCF6npFwB5gOfAOsKVE8lVSGhsVfKY7gaVA5lmU+j1Vv4aCJ8gMVmOh1WLSxwB3KVI+C/Q9TdJXBJFAZ+AB4FPgSaBJNejCFSVduPrXpgZf47qq42u1lPTnAK8CrwAdqukRmgJ/A+YCbcNMfg2YBKScJWOzr5rxsIhfc0jfGngTGHuWVLVhyvhMDvN9LgRuri5Pi9/17cDdyjFgeXVqCBoD04EhFTz+hDIUM4BjyngtUjqpTXl54hWJmyk1xl6B6w4BJgN/D3N7JwIfAL9WYx8PBK4Gy51ZU6S9DXgIuDLEKcXAGmAxsE6R5qTy2hjlGJI2IFqRvhMwHBih1KlguFWpPbvCaIB2UjPbU9XUx1HKi9OgrhO/Nhm3w4Dfhzhmj9KNrwVeQrojM4CCAB4VE+nLP6nOXaJe/FVq4ARDCyUdw43bkK7Z6tD1h6h+xpL4NQNxwJ9DSKKtamBspBIBpzKk2qq8GvHApQT3y4cbbRX5HzkDN2pF2h2rBn2MRfyaNTN9CKQj3YstlPFVMmMdVTr3xspGWEuO9yPCUWREsn+QfkpR+zxhbv9YYAHwUxjvMRwYTD1BbVF1TgAzgPFqOh6iyDANWAH8G/imKtIKypy7Xd07ECKqKdGvpTJ0q9TD43edeCXtIy3i1xCUIaKBzKXZgoyk/kV5IF4OU1KZCEFsJ+CtonsZQE6Q/bcA3cLUzdeomY0AkdmTFvHPEvn9tzJwKQO1SkhfRppegMwBCmZMG1XUTBNYBBwJsL+ZMtxFVUh9v/OTkBHwiACHbgRWWzp+zZsFwhUoa64IoQc43AWsrWIhtAHpjp0S4JjRwNvApiq870igT4B9bmBmCAPfIj51J++8I/BPZBpxIGxAxgmqaiAKpVbMRqYuNy/nmCZIb9NmwFtZD49fu5OBO4IM7q+RLt7BFvHr7gKKaOB8ZAxgPMp3HgAngedCGL6Vlfo7gXnAgwGOuQF4CxmkO31ElcpEuBG4iMDpxjNUW4VF/JqPZsoLEopgkfyWhtxGGY5d/bMvg6g4TwLLCN9S0DnI7MzyBl9DpYKlAe7Tlfp6l4n+iX6TgpD6M+ALLD9+rcFoZIjfG4L4mjLoTqcPjgBTgddLjNow2Rt7FPmfDrB/BDAAWHkG9xgDdAmwLxeZE1WI5c6sNbAjo48NgmwOpdrYTiOOsAi4DpmZ6QHwfvd8ONsxD9gWYF88MoMy8nRUPL/jWiOXFAbC4rroyanrxK9qrEb60G9V6gU+SW8a4bzvIeC1IO7SK87A6ByPXE9bHjKVJ8dtEb9+ozNwv9Krz/GXntWQNPYuZXKP/OBQUj+mIlLfb397RfzK3NMifj1qU0NkisR05DLHiSp9tzpKmmQq1codJJvy8tP0dk1ArlOuzCxjGbc1GD8qfTzYy9MVeeOQkctGiuBRIa7dRRGxN3IRSlY1tOcTYFwAtSYamWOzAnBWwMPTVRm1gTA3iF1hEb+GYxmhXY3Cz6sTo0jfGrnI+1L1mxgkMe0ONUj+WEHCVUrqK0mdi/Sn9wswMC9Brh9YFELaC6T7snmAW/6MX0kTv/tbqk4tgVmBzVCemUJkEamfkT7rp5EBrKuQ63oLCL4C685qalMwn3rJGtmEEKpXD2TAKhDmAHvri+FWpyT+mUhdP8IUIlMRNqrfZwMkqmmKcB8De8Ms9QuU1B9E+Ytx+iFdrW8FaJOuBmmTIIt45tensomWV6dMBiil03FfRy5hDITzqL6lel8ji0wFEmB3KlulPKl/MTLVgQDp0K8iF/nUm1qhFvFDD4AFytsRCP3D2Y9+z1KspP7xAIf2Ria3lZX2EWpmakjgZLv369t7ttWVRLQwSqrDwH4CV11ohfSpO6uh+esVSe8KIMTuUF6gDEqXCxlB8LTjrPpWGVqrDUT338ox7EQ4/Ol+JDBCRDEbEOYle2WeZbYajAQoQnWT399RStrHhUg7rnfQapF0F8rI7IasMDYN+Mi/xEdVkt/vWonIjE+C6MjVWTR1i1K/COCm/T1wrvp7MHIROSHSjuvddwBqg47fEukvnwN8iQzWzEeWG7kKeMKfmFVB/jLXGE7w3Pzs6shiLEPM/wC/EDjF4hZ+C245qIdpx3VBx28KPB7EOBuoPC/3lngmKlPDPsCAuQRZKDZYP+0kuL8/HNiNjDNMJXASmoF0fxIg7XhGyYCtj199qQ3E34RM0Z0S5JhRyBo3zwCrSoh4BtI/BRnsud9PbQhkHH5FNXqc/No0V+nzncs5tD3wKIGLQy0GvqUeozaoOl7g+QossE5FZhZ+jPzqSKoibQPKr3/jXzezsSLQSOAFpQI8F4L0IANcq85SkO5XZJzBDPBeHRVJO66P0r42uTN/VTr9PGQVNYKk6l6utpLP+hxFuuty1dTuKZOkloAM/CQrQ7aifZKNXJCecxYJtBCZdNaLqkl1tohfU4JJflP7t8pYm1GBNbX4rbY6LwyP5gQeVgbi2eyXY8hs0e4VfJel0o7rq7SvjZXUlikJt+4sPtJB4E9If7pZAwj0MRWvuFBv0o7rTCU1P6xRxuw/lRpTXShAFq69AVnU6axKTb/7nkAuknGFOOWUtGOL+LWP/IeRbsYrleH7U5jWiBpKwi9AlvsY629kV4I8Wpi+NL8cGd8gTGnHel3L8LXVtgQyP53fBL5X2/PIxSN9kfUuWyuDteSDzloFCF4E5Cuj9VdkpeQ0te0rW66kkhJzA/BYkEjv5kr2R766blqAwZSvHAOVffYPkQEzI8AXaA5axK8myV/GR5+utsXIvJlEZO55Y+TSwnhl6Eb5tdnj91XzHOX5yVS/OYFUhzNUETZVcd3L0752JZ9/MaG/EFOrIKzSgWevSK0Fi/h1MZ3ZggULFixYsGDBggULFixYsGCB8Ht1tAlRVm9YqPMw3nCVG8BqiFy2Fkv1riO1YCGcwj0P+XnYbAJEbhsD/1C/FizUFWQi12tnB0ua8lr9VAeneNPAMI362nyvVUmtPpLe8NKvbV/Gp47FpulWh9Rl4pumKbcqMFVMTN/1qv35z/CehmkwsP1Apo95kabxyRimZbrVyuzMCD0Cj9dTLqElUQyiIqKIjYpFEzoFxQXkFeXJUS7kOLfpNoRfmpKJidvjxjRNNE0rRRqA2MhYYuwxGKZBXlEeruJChNAQQviuq5eRpF7Di8fr9h0nhMCmld/dHsPjI7hheNF1G/HRcdhtdlzuIpwuJ4ZpoAkNm27DNE28RunZW9d0NKGV2zfNElKYu3YBM1e+itf0lmp7yXn+cHvdGIYXTbWppH3+z/mb5Siw6TbcXrdF/HBN1yO6j+CewXfxzvpFzF07v9QLM0yDhOh4buwzmmu7X01KfAqa0MgtzGXtnvW8tWYuu47sxhHpYOoNj9ExpYN8iUKSdO+xvcxdu4Dv929GCIFhGrRt0obb+49nQLtU4mPiMQyTjNwjLNmyjEUb3iOnIAdMk/7tU/nrFfej+xE7vyifb3evZsH6RRx3ZtGyUUueGfUkDR2JytFgAgK3183ji59k075N6LqNyzpdxvjUW+nYrAORtkgKiwv5/sBmXv5qBody0nn2d0/zw8FtvPr1a772G4aXm/qMZminy/jr+w+R5TyOEALTNImPjiP1/L4kOhJJjm/CwexDvgErENx7+WSGdBwkZwIhhcfhE0d4L+0DVu5chcfrpl+7vkwecg+PLZ7KjvSdPuFgmAZj+41hzMU3M3PlbJZsXuIbLBbxq2jabxjbkAeG3cuFLS4kJb4pq376moPZh9CEhmmaJMQk8NItzzGsy1A+/n4J76Z9gMvtomVSC4Z1Gcr+rP38dGQXNt3GoA6X4DW8LNzwHgJwRDoYceFVDO08hJHTb2Rn+g66tbyANye8TrQ9mvfSPmD30Z+x6xH0bN2TR0Y8RP/z+/GnBfeR7cykeWIzhnYewmvfzGF/1gF0TaNlUkv+dvWDdG7emT/On0JsVCzDu1zOmj1rWfPzOjRNQyDwGB5y8nNACG5LHcdTIx/n+wNbePt/88jKO865Dc+h93m9iI10EKFHMKjjpeUYqSbtks9nSKfBREVEYWIiEJimlyu6DufWvregazo70nfy9LJ/lXL09WrVg87NOzFz1WyKPW4ibXYuaT+QuZPmMO71CXzxw3KaJaRwZbfhvPzVDJ+X2zANzkk8hz8Pu5fWjVoTY4/mfz+vISc/xzewLOKfMfENru1+Da0bt+ae+ZN59NqHGXPxzfxz2b+VlDIY2eN6ru0+grve/iPvpr2PaXh8n+OcvmIWHq/Hb3Yw2bT/O6YtexaEAMPLl9tXsPz+JfRp05tdGbv5vyseIMYew6iZN7H94I++c99aM4+VO1cx5/bZrN2zjhlfvIJpmhQUF/D2mnls2rMelNTLdGZy56WTePbTaRiGgcfwsnTLp7z21UzQ/bpeCM5v2o6HRzzE0i3LuG/hX8grzJXMFILIiCiKPcUkxTbEY3jwluOdMUwTj+H1RV9M0yTR0ZA/DL6TxZuXcignnfH9x7Io7T1+ydznmy1M0+SXzH1MW/4CxcUFgMncxuex+qGVDOsylC+2LscwjVPVHBPG9L2JGHsM98yfzDOjnuS67tfwxuo3EUK3iF8V0r5xXGPuunQSy7d9zoJ1C+mY0oHb+o9jUdr77M/aj6bpDOpwCbsydrNs63IAoiNjuX3AeFoltcRjeHC6nLyx+m1c7kLAJDoimoZxjQGBTdPp1bonAkGmM4vGDRpxcZs+fLDpI7Yf+hHNj6SmafLZti/4MX0HgzteyoyVr/rZHzawRaALnaiIKBo1aESxtxi3143dZgdMJgwYT982fRBCoAmd3Ud3869Pp3HBuV1JdCQyd+0C8gpPoukRpXTu3zRqEeQLSKWFxYgLr6Ztclv+8t6DZOQe5cZeoxifOpZHP3milH1jt9lpHNeIwmIXQgh6trqIuOg4Mk4eKzeMaZgGrRq34rbUcbyb9j4L1i3kkvYDuXPQJJb+sIwsZ1aNl/q22iDtb+hxPW2T2/LMp/8mOb4JK3d+zcSBtzO27y1MXfq0NBx1Gx6vB0MZfUIIEmMSSIptSJsmbeh2Thf++8On7M86gNfwctUFV9AhpT2apuGwO3BExjD7m//wzU/fkBCTgK5pFHuKT3nxJfq/2+vGpkVIlQKTaHs0j1/3KFl5WWhCo2l8UzqktOOlL6dzMOcQnVI6AlDkKSa/KB8hNDRNw+V2YZomuqZjmqYkuQjsXTJMA12c6ozTNV3uxwTTpFGDRtw96E6+2/89x05m4jW8fLVjJeP6jWHBuoXszvgZXdcxTINu53Rl8eSPME2T6Igo4mPi+XzbFyxcv0jOiOVgbN9bSIhJYNVPX5Mc34Tl2z5jZM/ruaHHdcxe9VqNl/q2mh50aZrQlEkDJxBjj+aZkVMxTAMhBLGRDsal3srCDe+yJ2M36/duYEiny+jTpjcrt6+goCiPp5Y+DR4PN6aO4ZUxL/qkpSY0tvz6AzNXzqZJXBP+fvWDbNy3iSeWPEWeKw+vYbDt0I8M6zKUWate43D2QRCalKqmSc+2fenSvDMvfvkyprcYgcAwTTJyM0g/cRiBYOvBbTy+eCpr96zHNAxFZsH8te/w+lezQPcjr6ax4/BOXG4XIy64irRfNmJ4PYp0pro3uIoLOZ6XTfum7XDYHeS7TsqZJiKKTs06kluQS0FRAZgm1110DT1bXcQx5zGWTvkYhPROtUg6l/GpY3n4o0fVQNb4Nfsgz3/+IprQ+POwe8lyZvHQh49wyNdu/5fipW1Ke8al3kpsVCzTx7yEiYkmNGIiopk0cAKLNy8hI/cYWg2W+jVe4t/c50ZaJLXgnvlTOJSdjqZJb0WSI4lnRz/DhAG38bcPH2FR2vsM73o5s8fPZNbK2Wzct4lir5sWSedyxyUTyc7PxulySvebZuOXzP18uPEDQHA09ygvj3mBB4bfx9P//ReFxQVM++wF3pz4Hxbc8TZzVr/J3mO/EKHb6N6yO3cPuoMdh3cyb+07Uv0QAo/XzfQVs0jbs07p+NJrU+LlEAh0TePiNr3JKchBU25Or+Flzc9r2Z6+g+krZnLv5ZOJj4ljyZZlnMjPISWhGRe36c3cNfPZeXgHSzYv5amRT/DSmOdYvvVzPIaXS9sP4Mpuw3nhi5fJKcghJbEZfxh8N8u2LmfWqtk+tcNreBnZ43rG9RvDwg3vsj19BzZNJyvvOB9u+piionx+OrKLuZPe4MnrH2PKO/dz3JnpU8uEkIN04oDbibJFMumtu3zGrGGYtEg6l2dGPclNvW/kxS9frtErW201WbdPjEmgz3m9mbd2AW+vmYfX4/bzBGq0SW5Dn/N6kZKQwpGcw/z+zbu457K7GdtvDHcPll/i9Hg9bD20jUc/mcqB47/iiHSwK2M36TnpCM2GEIKPv19MoiORiQNvZ8PeNJZtXc63u/7HLa+OY/LQe/j71Q8SoXTu/KJ8lv2wnFdWzORg9kHQdE4UnGDboR9xuV2g6ae69ITA5Xax7dB2erbuwUUtu/t2FXuLOXziCEdyDvP85y+SnnOY2/qP5fLOQ30uyb3HfuGT6MWAYM7qt2gQ3YDRvUZxRddhmICz0MkrX83kpS9fAcOgZ+seuNwunl0+jbW7VvuMbQyD/ZkHaN+0PQPapbI9fQf7sw5QUFyApmloNjub9m1iyoL7efy6fzC69++YtWo2uQW5bDv0I05XHsnxTel2bhde/fp1Fq1/F5QbFBNsNjtdmneiT5teJKxJILcgt8bq+mXTktsjPw/TtCY8nK7pxEfHU1BcQKG78JSgU5QtEkdkLE6XUwZdlBrUKDaJRrGN0DWd3MKTHD15lGJ3EZqmI4QgLioOj+Ehvyi/lO6eGJOAx/BwstDp849H2OwkxzUhISYBr+HleN5xsvKO+wJKAHabHUekA2ehE4/hCdiWuKg4NE2UGeD4nt/ExDQMGkQ3IDkumWh7NPlF+WTkHqWwuNA3EIQQNG7QiKTYJECQnZ/NsZPHfPsckQ7segQnCnPLjfzGR8dhmiYnXU4V6NNwFjpLBb7io+PRhOBEYS4ReoSvfUJAg6g48oryKPIUl5LppnIaxNhjyC3MPSXIdhaRgfxw966StOQaTfwSyY8goDej5GWXF+6X+rE4JTIZ6JqB/m+YhmSoUmvKk2LlPUe5bSlP+pR9fpUiIaWpuieB2+gfRS45XzZdhOzTQMeWPGvJ//3bF6ytoe5dU4hf43X8UB1Y3v5A5Ax1zUD/14QWUl2tyIuuKBmEGmDB7hmsjYLQ54Y6tuy1S50TrG9D3JsamqQmQtRJtGChNkIPZdwWAt8h605aaXwWqCMrsLLKloS0lVP7fXR9qrBmoV7AVIVzAxLfqKYvdFuwYMGCBQsWLFQD/h8MjY6AhdO2UQAAAABJRU5ErkJggg==" /></div>
+    <p class="topo-desc" id="topo-desc">Ficamos felizes com seu interesse!<br>Escolha abaixo o tipo de inscrição.</p>
+    <div class="progress-wrap" id="progress-wrap" style="display:none"><div class="progress-fill" id="barra-prog" style="width:25%"></div></div>
+    <p class="passo-txt" id="passo-txt" style="display:none">Passo 1 de 4</p>
   </div>
 
+  <!-- ═════════════ TELA INICIAL — ESCOLHA DO TIPO ═════════════ -->
+  <div class="secao ativa" id="sec0">
+    <p class="sec-titulo">Como você quer se inscrever?</p>
+    <p class="sec-sub">Toque em uma das opções</p>
+    <div class="inicio-lista">
+      <div class="inicio-card" onclick="escolherModo('vaga')">
+        <div class="inicio-emoji">💼</div>
+        <div class="inicio-info">
+          <div class="inicio-nome">Vagas de emprego</div>
+          <div class="inicio-desc">Vagas abertas nas fazendas e no confinamento</div>
+        </div>
+        <div class="inicio-seta">›</div>
+      </div>
+      <div class="inicio-card" onclick="escolherModo('estagio')">
+        <div class="inicio-emoji">🎓</div>
+        <div class="inicio-info">
+          <div class="inicio-nome">Programa de Estágio <span class="selo-novo">NOVO</span></div>
+          <div class="inicio-desc">Agronomia, Medicina Veterinária e Zootecnia</div>
+        </div>
+        <div class="inicio-seta">›</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════════ FLUXO VAGAS DE EMPREGO ═════════════ -->
+
   <!-- SEÇÃO 1 — CIDADE -->
-  <div class="secao ativa" id="sec1">
+  <div class="secao" id="sec1">
     <p class="sec-titulo">Onde você quer trabalhar?</p>
     <p class="sec-sub">Escolha a cidade ou região</p>
     <div id="alerta1" class="alerta">Selecione uma cidade para continuar.</div>
@@ -279,7 +349,7 @@
     <div class="campo">
       <label>Currículo <span>*</span></label>
       <div class="upload-box" id="upload-box" onclick="document.getElementById('f-arquivo').click()">
-        <input type="file" id="f-arquivo" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="onArquivo(this)" />
+        <input type="file" id="f-arquivo" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="onArquivo(this, '')" />
         <span class="upload-emoji">📎</span>
         <p class="upload-hint"><strong>Toque aqui</strong> para escolher o arquivo</p>
         <p class="upload-hint" style="font-size:12px;margin-top:4px;">PDF, Word ou foto do currículo</p>
@@ -294,20 +364,116 @@
     </div>
   </div>
 
+  <!-- ═════════════ FLUXO PROGRAMA DE ESTÁGIO ═════════════ -->
+
+  <!-- ESTÁGIO 1 — CURSO -->
+  <div class="secao" id="est1">
+    <p class="sec-titulo">Qual é o seu curso?</p>
+    <p class="sec-sub">Programa de Estágio 3M Agropecuária</p>
+    <div id="alerta-e1" class="alerta">Selecione seu curso para continuar.</div>
+    <div class="vagas-lista" id="cursos-lista">
+      <!-- preenchido por JS -->
+    </div>
+  </div>
+
+  <!-- ESTÁGIO 2 — DADOS PESSOAIS E CONTATO -->
+  <div class="secao" id="est2">
+    <p class="sec-titulo">Seus dados</p>
+    <p class="sec-sub" id="label-curso">—</p>
+    <div id="alerta-e2" class="alerta">Preencha todos os campos obrigatórios (*).</div>
+    <div class="campo">
+      <label>Nome completo <span>*</span></label>
+      <input type="text" id="f-e-nome" placeholder="Seu nome completo" autocomplete="name" />
+    </div>
+    <div class="linha-dupla">
+      <div class="campo">
+        <label>Cidade <span>*</span></label>
+        <input type="text" id="f-e-cidade" placeholder="Cidade onde mora" autocomplete="address-level2" />
+      </div>
+      <div class="campo">
+        <label>UF <span>*</span></label>
+        <select id="f-e-uf"><!-- preenchido por JS --></select>
+      </div>
+    </div>
+    <div class="campo">
+      <label>E-mail <span>*</span></label>
+      <input type="email" id="f-e-email" placeholder="seu@email.com" autocomplete="email" inputmode="email" />
+    </div>
+    <div class="campo">
+      <label>WhatsApp / Telefone <span>*</span></label>
+      <input type="tel" id="f-e-wpp" placeholder="(18) 99999-9999" autocomplete="tel" inputmode="tel" />
+    </div>
+  </div>
+
+  <!-- ESTÁGIO 3 — FORMAÇÃO -->
+  <div class="secao" id="est3">
+    <p class="sec-titulo">Sua formação</p>
+    <p class="sec-sub">Conte um pouco sobre a sua graduação</p>
+    <div id="alerta-e3" class="alerta">Responda todas as perguntas obrigatórias (*).</div>
+    <div class="campo">
+      <label>Instituição de ensino <span>*</span></label>
+      <input type="text" id="f-e-inst" placeholder="Nome da faculdade ou universidade" />
+    </div>
+    <div class="campo">
+      <label>Período / Semestre atual <span>*</span></label>
+      <select id="f-e-periodo"><!-- preenchido por JS --></select>
+    </div>
+    <div class="campo">
+      <label>O estágio é obrigatório? <span>*</span></label>
+      <p class="campo-dica">Estágio obrigatório é aquele exigido pela faculdade para você se formar.</p>
+      <div class="sn-grupo" data-campo="obrigatorio">
+        <div class="sn-opcao" data-valor="Sim" onclick="escolherSN(this)">Sim</div>
+        <div class="sn-opcao" data-valor="Não" onclick="escolherSN(this)">Não</div>
+      </div>
+    </div>
+    <div class="campo">
+      <label>Tem disponibilidade para mudança de cidade? <span>*</span></label>
+      <div class="sn-grupo" data-campo="mudanca">
+        <div class="sn-opcao" data-valor="Sim" onclick="escolherSN(this)">Sim</div>
+        <div class="sn-opcao" data-valor="Não" onclick="escolherSN(this)">Não</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESTÁGIO 4 — CURRÍCULO -->
+  <div class="secao" id="est4">
+    <p class="sec-titulo">Envie seu currículo</p>
+    <p class="sec-sub">PDF, Word ou foto (máx. 10 MB)</p>
+    <div id="alerta-e4" class="alerta">Selecione seu currículo antes de enviar.</div>
+    <div id="alerta-erro-est" class="alerta-erro">Erro ao enviar. Verifique sua internet e tente novamente.</div>
+
+    <div class="campo">
+      <label>Currículo <span>*</span></label>
+      <div class="upload-box" id="upload-box-est" onclick="document.getElementById('f-arquivo-est').click()">
+        <input type="file" id="f-arquivo-est" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="onArquivo(this, '-est')" />
+        <span class="upload-emoji">📎</span>
+        <p class="upload-hint"><strong>Toque aqui</strong> para escolher o arquivo</p>
+        <p class="upload-hint" style="font-size:12px;margin-top:4px;">PDF, Word ou foto do currículo</p>
+        <p class="upload-nome" id="nome-arquivo-est"></p>
+        <p class="upload-size" id="size-arquivo-est"></p>
+      </div>
+    </div>
+
+    <div class="resumo-card">
+      <p class="resumo-titulo">📋 Resumo da inscrição</p>
+      <p class="resumo-linha" id="resumo-est">—</p>
+    </div>
+  </div>
+
   <!-- SUCESSO -->
   <div class="secao" id="sec-ok">
     <div class="sucesso-wrap">
       <div class="sucesso-circulo">✅</div>
       <p class="sucesso-titulo">Inscrição enviada!</p>
       <span class="sucesso-tag" id="tag-vaga-ok">—</span>
-      <p class="sucesso-desc">Recebemos seu currículo com sucesso.<br>Nossa equipe entrará em contato pelo <strong>WhatsApp</strong> em breve.</p>
+      <p class="sucesso-desc" id="sucesso-desc">Recebemos seu currículo com sucesso.<br>Nossa equipe entrará em contato pelo <strong>WhatsApp</strong> em breve.</p>
       <button class="btn-novo" onclick="reiniciar()">Fazer nova inscrição</button>
     </div>
   </div>
 
   <!-- NAVEGAÇÃO -->
-  <div class="barra-nav" id="barra-nav">
-    <button class="btn btn-volt" id="btn-voltar" style="display:none" onclick="voltar()">← Voltar</button>
+  <div class="barra-nav" id="barra-nav" style="display:none">
+    <button class="btn btn-volt" id="btn-voltar" onclick="voltar()">← Voltar</button>
     <button class="btn btn-prox" id="btn-prox" onclick="avancar()">Próximo →</button>
   </div>
 
@@ -334,14 +500,63 @@
     { nome: 'Trabalhador Rural Polivalente', desc: 'Atividades gerais da fazenda; Região: Pirapozinho / Tarabai / Nova Pátria', emoji: '🌾', grupo: 'B' },
   ];
 
+  // ════════════════════════════════════════════════════════
+  // CONFIGURAÇÃO DO PROGRAMA DE ESTÁGIO
+  // Para tirar um curso: apague a linha dele.
+  // Para incluir um curso: copie uma linha e mude nome/emoji/desc.
+  // ════════════════════════════════════════════════════════
+  const CURSOS_ESTAGIO = [
+    { nome: 'Agronomia',            emoji: '🌱', desc: 'Inscrições abertas' },
+    { nome: 'Medicina Veterinária', emoji: '🩺', desc: 'Inscrições abertas' },
+    { nome: 'Zootecnia',            emoji: '🐂', desc: 'Inscrições abertas' },
+  ];
+
+  const UFS = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA',
+               'PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+  const QTD_SEMESTRES = 10;
+
   // ── Estado ────────────────────────────────────────────
-  let passo = 1;
+  let modo  = '';   // 'vaga' ou 'estagio'
+  let passo = 0;    // 0 = tela inicial
   const TOTAL = 4;
+  const SECOES = {
+    vaga:    ['sec1', 'sec2', 'sec3', 'sec4'],
+    estagio: ['est1', 'est2', 'est3', 'est4']
+  };
+
   let cidadeSelecionada = '';
   let grupoSelecionado  = '';
   let vagaSelecionada   = '';
   let arquivoBase64     = '';
   let nomeArquivo       = '';
+  let estagio = { curso: '', obrigatorio: '', mudanca: '' };
+
+  // ── Pequenas ajudas ────────────────────────────────────
+  function val(id) { return document.getElementById(id).value.trim(); }
+
+  // Evita que algum texto digitado "quebre" o HTML do resumo
+  function esc(t) {
+    return String(t).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  function emailValido(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e); }
+  function telValido(t)   { return t.replace(/\D/g, '').length >= 10; }
+
+  function mostrarAlerta(id, msg) {
+    const a = document.getElementById(id);
+    if (msg) a.textContent = msg;
+    a.classList.add('vis');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function esconderAlerta(id) { document.getElementById(id).classList.remove('vis'); }
+
+  // ── Tela inicial ───────────────────────────────────────
+  function escolherModo(m) {
+    modo = m;
+    limparArquivo();
+    passo = 1;
+    irPara(1);
+  }
 
   // ── Renderiza cards de cidade ───────────────────────────
   function renderCidades() {
@@ -371,7 +586,7 @@
     el.classList.add('ok');
     cidadeSelecionada = el.dataset.cidade;
     grupoSelecionado  = el.dataset.grupo;
-    document.getElementById('alerta1').classList.remove('vis');
+    esconderAlerta('alerta1');
   }
 
   // ── Renderiza cards de vaga filtrados pela cidade ───────
@@ -402,14 +617,67 @@
   }
 
   function escolherVaga(el) {
-    document.querySelectorAll('.vaga-card').forEach(c => c.classList.remove('ok'));
+    document.querySelectorAll('#vagas-lista .vaga-card').forEach(c => c.classList.remove('ok'));
     el.classList.add('ok');
     vagaSelecionada = el.dataset.vaga;
-    document.getElementById('alerta2').classList.remove('vis');
+    esconderAlerta('alerta2');
   }
 
-  // ── Upload ─────────────────────────────────────────────
-  function onArquivo(input) {
+  // ── Estágio: cursos, UF, semestres e Sim/Não ───────────
+  function renderCursos() {
+    const cont = document.getElementById('cursos-lista');
+    cont.innerHTML = '';
+    if (CURSOS_ESTAGIO.length === 0) {
+      cont.innerHTML = '<p class="sec-sub">Nenhum estágio aberto no momento.</p>';
+      return;
+    }
+    CURSOS_ESTAGIO.forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'vaga-card';
+      div.dataset.curso = c.nome;
+      div.onclick = () => escolherCurso(div);
+      div.innerHTML =
+        '<div class="vaga-emoji">' + c.emoji + '</div>' +
+        '<div class="vaga-info">' +
+          '<div class="vaga-nome">' + c.nome + '</div>' +
+          '<div class="vaga-desc">' + c.desc + '</div>' +
+        '</div>' +
+        '<div class="vaga-check">✓</div>';
+      cont.appendChild(div);
+    });
+  }
+
+  function escolherCurso(el) {
+    document.querySelectorAll('#cursos-lista .vaga-card').forEach(c => c.classList.remove('ok'));
+    el.classList.add('ok');
+    estagio.curso = el.dataset.curso;
+    esconderAlerta('alerta-e1');
+  }
+
+  function renderSelects() {
+    const uf = document.getElementById('f-e-uf');
+    uf.innerHTML = '<option value="">UF</option>' +
+      UFS.map(u => '<option value="' + u + '">' + u + '</option>').join('');
+
+    const per = document.getElementById('f-e-periodo');
+    let opcoes = '<option value="">Selecione</option>';
+    for (let i = 1; i <= QTD_SEMESTRES; i++) {
+      opcoes += '<option value="' + i + 'º semestre">' + i + 'º semestre</option>';
+    }
+    per.innerHTML = opcoes;
+  }
+
+  function escolherSN(el) {
+    const grupo = el.parentElement;
+    grupo.querySelectorAll('.sn-opcao').forEach(o => o.classList.remove('ok'));
+    el.classList.add('ok');
+    estagio[grupo.dataset.campo] = el.dataset.valor;
+    esconderAlerta('alerta-e3');
+  }
+
+  // ── Upload (sufixo '' = vagas, '-est' = estágio) ───────
+  function onArquivo(input, sufixo) {
+    sufixo = sufixo || '';
     if (!input.files || !input.files[0]) return;
     const f = input.files[0];
     if (f.size > 10 * 1024 * 1024) {
@@ -421,72 +689,181 @@
     const reader = new FileReader();
     reader.onload = function(e) {
       arquivoBase64 = e.target.result;
-      document.getElementById('nome-arquivo').textContent = '✓ ' + f.name;
-      document.getElementById('size-arquivo').textContent = (f.size / 1024).toFixed(0) + ' KB';
-      document.getElementById('upload-box').classList.add('tem');
-      document.getElementById('alerta4').classList.remove('vis');
+      document.getElementById('nome-arquivo' + sufixo).textContent = '✓ ' + f.name;
+      document.getElementById('size-arquivo' + sufixo).textContent = (f.size / 1024).toFixed(0) + ' KB';
+      document.getElementById('upload-box' + sufixo).classList.add('tem');
+      esconderAlerta(sufixo ? 'alerta-e4' : 'alerta4');
     };
     reader.readAsDataURL(f);
   }
 
-  // ── Progresso ──────────────────────────────────────────
-  function atualizarBarra() {
-    const pct = Math.round((passo / TOTAL) * 100);
-    document.getElementById('barra-prog').style.width = pct + '%';
-    document.getElementById('passo-txt').textContent = 'Passo ' + passo + ' de ' + TOTAL;
+  function limparArquivo() {
+    arquivoBase64 = ''; nomeArquivo = '';
+    ['', '-est'].forEach(s => {
+      document.getElementById('f-arquivo' + s).value = '';
+      document.getElementById('nome-arquivo' + s).textContent = '';
+      document.getElementById('size-arquivo' + s).textContent = '';
+      document.getElementById('upload-box' + s).classList.remove('tem');
+    });
+  }
+
+  // ── Progresso e troca de tela ──────────────────────────
+  function atualizarTopo() {
+    const desc = document.getElementById('topo-desc');
+    const mostrarProg = passo >= 1 && passo <= TOTAL;
+    document.getElementById('progress-wrap').style.display = mostrarProg ? 'block' : 'none';
+    document.getElementById('passo-txt').style.display     = mostrarProg ? 'block' : 'none';
+
+    if (passo === 0) {
+      desc.innerHTML = 'Ficamos felizes com seu interesse!<br>Escolha abaixo o tipo de inscrição.';
+    } else if (modo === 'estagio') {
+      desc.innerHTML = 'Ficamos felizes com seu interesse!<br>Preencha com atenção para concorrer ao estágio.';
+    } else {
+      desc.innerHTML = 'Ficamos felizes com seu interesse!<br>Preencha com atenção para concorrer à vaga.';
+    }
+
+    if (mostrarProg) {
+      const pct = Math.round((passo / TOTAL) * 100);
+      document.getElementById('barra-prog').style.width = pct + '%';
+      document.getElementById('passo-txt').textContent = 'Passo ' + passo + ' de ' + TOTAL;
+    }
   }
 
   function irPara(n) {
     document.querySelectorAll('.secao').forEach(s => s.classList.remove('ativa'));
-    const id = n <= TOTAL ? 'sec' + n : 'sec-ok';
+    let id;
+    if (n === 0)          id = 'sec0';
+    else if (n > TOTAL)   id = 'sec-ok';
+    else                  id = SECOES[modo][n - 1];
     document.getElementById(id).classList.add('ativa');
 
-    document.getElementById('barra-nav').style.display = (n > TOTAL) ? 'none' : 'flex';
-    document.getElementById('btn-voltar').style.display = (n > 1) ? 'block' : 'none';
+    const navVisivel = n >= 1 && n <= TOTAL;
+    document.getElementById('barra-nav').style.display = navVisivel ? 'flex' : 'none';
     document.getElementById('btn-prox').textContent = (n === TOTAL) ? 'Enviar inscrição ✓' : 'Próximo →';
 
-    atualizarBarra();
+    atualizarTopo();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   // ── Avançar ────────────────────────────────────────────
   function avancar() {
+    if (modo === 'estagio') { avancarEstagio(); return; }
+
     if (passo === 1) {
-      if (!cidadeSelecionada) { document.getElementById('alerta1').classList.add('vis'); return; }
+      if (!cidadeSelecionada) { mostrarAlerta('alerta1'); return; }
       renderVagas();
       passo = 2; irPara(2);
       return;
     }
     if (passo === 2) {
-      if (!vagaSelecionada) { document.getElementById('alerta2').classList.add('vis'); return; }
+      if (!vagaSelecionada) { mostrarAlerta('alerta2'); return; }
       document.getElementById('label-vaga').textContent = vagaSelecionada + ' • ' + cidadeSelecionada;
       passo = 3; irPara(3);
       return;
     }
     if (passo === 3) {
-      const nome = document.getElementById('f-nome').value.trim();
-      const wpp  = document.getElementById('f-wpp').value.trim();
-      if (!nome || !wpp) { document.getElementById('alerta3').classList.add('vis'); return; }
-      document.getElementById('alerta3').classList.remove('vis');
+      const nome = val('f-nome');
+      const wpp  = val('f-wpp');
+      if (!nome || !wpp) { mostrarAlerta('alerta3'); return; }
+      esconderAlerta('alerta3');
 
-      const email = document.getElementById('f-email').value.trim();
+      const email = val('f-email');
       document.getElementById('resumo-txt').innerHTML =
-        '<strong>Cidade:</strong> ' + cidadeSelecionada + '<br>' +
-        '<strong>Vaga:</strong> '   + vagaSelecionada + '<br>' +
-        '<strong>Nome:</strong> '   + nome + '<br>' +
-        '<strong>WhatsApp:</strong> ' + wpp +
-        (email ? '<br><strong>E-mail:</strong> ' + email : '');
+        '<strong>Cidade:</strong> '   + esc(cidadeSelecionada) + '<br>' +
+        '<strong>Vaga:</strong> '     + esc(vagaSelecionada) + '<br>' +
+        '<strong>Nome:</strong> '     + esc(nome) + '<br>' +
+        '<strong>WhatsApp:</strong> ' + esc(wpp) +
+        (email ? '<br><strong>E-mail:</strong> ' + esc(email) : '');
       passo = 4; irPara(4);
       return;
     }
     if (passo === 4) {
-      if (!arquivoBase64) { document.getElementById('alerta4').classList.add('vis'); return; }
+      if (!arquivoBase64) { mostrarAlerta('alerta4'); return; }
+      enviarInscricao();
+    }
+  }
+
+  function avancarEstagio() {
+    if (passo === 1) {
+      if (!estagio.curso) { mostrarAlerta('alerta-e1'); return; }
+      document.getElementById('label-curso').textContent = 'Estágio em ' + estagio.curso;
+      passo = 2; irPara(2);
+      return;
+    }
+    if (passo === 2) {
+      const nome = val('f-e-nome'), cidade = val('f-e-cidade'), uf = val('f-e-uf');
+      const email = val('f-e-email'), wpp = val('f-e-wpp');
+      if (!nome || !cidade || !uf || !email || !wpp) {
+        mostrarAlerta('alerta-e2', 'Preencha todos os campos obrigatórios (*).'); return;
+      }
+      if (!emailValido(email)) { mostrarAlerta('alerta-e2', 'Confira o e-mail: parece estar incompleto.'); return; }
+      if (!telValido(wpp))     { mostrarAlerta('alerta-e2', 'Confira o telefone: informe o DDD + número.'); return; }
+      esconderAlerta('alerta-e2');
+      passo = 3; irPara(3);
+      return;
+    }
+    if (passo === 3) {
+      const inst = val('f-e-inst'), periodo = val('f-e-periodo');
+      if (!inst || !periodo || !estagio.obrigatorio || !estagio.mudanca) { mostrarAlerta('alerta-e3'); return; }
+      esconderAlerta('alerta-e3');
+
+      document.getElementById('resumo-est').innerHTML =
+        '<strong>Curso:</strong> '               + esc(estagio.curso) + '<br>' +
+        '<strong>Nome:</strong> '                + esc(val('f-e-nome')) + '<br>' +
+        '<strong>Cidade/UF:</strong> '           + esc(val('f-e-cidade') + '/' + val('f-e-uf')) + '<br>' +
+        '<strong>E-mail:</strong> '              + esc(val('f-e-email')) + '<br>' +
+        '<strong>WhatsApp:</strong> '            + esc(val('f-e-wpp')) + '<br>' +
+        '<strong>Instituição:</strong> '         + esc(inst) + '<br>' +
+        '<strong>Período:</strong> '             + esc(periodo) + '<br>' +
+        '<strong>Estágio obrigatório:</strong> ' + esc(estagio.obrigatorio) + '<br>' +
+        '<strong>Muda de cidade:</strong> '      + esc(estagio.mudanca);
+      passo = 4; irPara(4);
+      return;
+    }
+    if (passo === 4) {
+      if (!arquivoBase64) { mostrarAlerta('alerta-e4'); return; }
       enviarInscricao();
     }
   }
 
   function voltar() {
-    if (passo > 1) { passo--; irPara(passo); }
+    if (passo > 0) { passo--; irPara(passo); }
+  }
+
+  // ── Monta os dados que vão para o Apps Script ──────────
+  function montarDadosVaga() {
+    return {
+      tipo:        'vaga',
+      vaga:        vagaSelecionada,
+      cidade:      cidadeSelecionada,
+      nome:        val('f-nome'),
+      whatsapp:    val('f-wpp'),
+      email:       val('f-email'),
+      curriculo:   arquivoBase64,
+      nomeArquivo: nomeArquivo
+    };
+  }
+
+  function montarDadosEstagio() {
+    const cidadeUF = val('f-e-cidade') + '/' + val('f-e-uf');
+    return {
+      tipo:        'estagio',
+      // campos "vaga" e "cidade" mantidos para o Apps Script antigo continuar gravando
+      vaga:        'Estágio - ' + estagio.curso,
+      cidade:      cidadeUF,
+      nome:        val('f-e-nome'),
+      whatsapp:    val('f-e-wpp'),
+      email:       val('f-e-email'),
+      // campos novos do estágio
+      curso:                  estagio.curso,
+      cidadeUF:               cidadeUF,
+      instituicao:            val('f-e-inst'),
+      periodo:                val('f-e-periodo'),
+      estagioObrigatorio:     estagio.obrigatorio,
+      disponibilidadeMudanca: estagio.mudanca,
+      curriculo:   arquivoBase64,
+      nomeArquivo: nomeArquivo
+    };
   }
 
   // ── Envio via FORM oculto + IFRAME (imune a CORS) ──────
@@ -494,19 +871,12 @@
   // submissao de form HTML para outro dominio (a barreira CORS
   // so existe para fetch/XHR).
   async function enviarInscricao() {
+    const idErro = (modo === 'estagio') ? 'alerta-erro-est' : 'alerta-erro';
     document.getElementById('loading').classList.add('vis');
-    document.getElementById('alerta-erro').classList.remove('vis');
+    esconderAlerta(idErro);
     document.getElementById('btn-prox').disabled = true;
 
-    const dados = {
-      vaga:        vagaSelecionada,
-      cidade:      cidadeSelecionada,
-      nome:        document.getElementById('f-nome').value.trim(),
-      whatsapp:    document.getElementById('f-wpp').value.trim(),
-      email:       document.getElementById('f-email').value.trim(),
-      curriculo:   arquivoBase64,
-      nomeArquivo: nomeArquivo
-    };
+    const dados = (modo === 'estagio') ? montarDadosEstagio() : montarDadosVaga();
 
     try {
       await enviarPorForm(dados);
@@ -515,7 +885,7 @@
       console.error('Falha total no envio:', err);
       document.getElementById('loading').classList.remove('vis');
       document.getElementById('btn-prox').disabled = false;
-      const alerta = document.getElementById('alerta-erro');
+      const alerta = document.getElementById(idErro);
       alerta.classList.add('vis');
       alerta.textContent = 'Erro ao enviar: ' + err.message + '. Verifique sua internet.';
     }
@@ -580,28 +950,44 @@
   }
 
   function finalizarOK() {
-    document.getElementById('tag-vaga-ok').textContent = vagaSelecionada + ' • ' + cidadeSelecionada;
+    const tag  = document.getElementById('tag-vaga-ok');
+    const desc = document.getElementById('sucesso-desc');
+    if (modo === 'estagio') {
+      tag.textContent = 'Estágio • ' + estagio.curso;
+      desc.innerHTML  = 'Recebemos sua inscrição para o Programa de Estágio.<br>' +
+                        'Nossa equipe entrará em contato pelo <strong>e-mail</strong> ou <strong>WhatsApp</strong> informados.';
+    } else {
+      tag.textContent = vagaSelecionada + ' • ' + cidadeSelecionada;
+      desc.innerHTML  = 'Recebemos seu currículo com sucesso.<br>' +
+                        'Nossa equipe entrará em contato pelo <strong>WhatsApp</strong> em breve.';
+    }
     document.getElementById('loading').classList.remove('vis');
     document.getElementById('btn-prox').disabled = false;
-    passo = 5; irPara(5);
+    passo = TOTAL + 1; irPara(passo);
   }
 
   // ── Reiniciar ──────────────────────────────────────────
   function reiniciar() {
-    passo = 1;
-    cidadeSelecionada = ''; grupoSelecionado = '';
-    vagaSelecionada = ''; arquivoBase64 = ''; nomeArquivo = '';
-    document.querySelectorAll('.cidade-card').forEach(c => c.classList.remove('ok'));
+    // vagas
+    cidadeSelecionada = ''; grupoSelecionado = ''; vagaSelecionada = '';
+    document.querySelectorAll('.cidade-card, .vaga-card').forEach(c => c.classList.remove('ok'));
     ['f-nome','f-wpp','f-email'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('f-arquivo').value = '';
-    document.getElementById('nome-arquivo').textContent = '';
-    document.getElementById('size-arquivo').textContent = '';
-    document.getElementById('upload-box').classList.remove('tem');
-    irPara(1);
+
+    // estágio
+    estagio = { curso: '', obrigatorio: '', mudanca: '' };
+    document.querySelectorAll('.sn-opcao').forEach(o => o.classList.remove('ok'));
+    ['f-e-nome','f-e-cidade','f-e-uf','f-e-email','f-e-wpp','f-e-inst','f-e-periodo']
+      .forEach(id => document.getElementById(id).value = '');
+
+    limparArquivo();
+    modo = ''; passo = 0;
+    irPara(0);
   }
 
   // ── Inicialização ──────────────────────────────────────
   renderCidades();
+  renderCursos();
+  renderSelects();
 </script>
 </body>
 </html>
